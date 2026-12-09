@@ -32,7 +32,9 @@ namespace esphome
             {
                 if (address_name_.empty())
                 {
-                    address_name_ = std::string("0x") + format_hex(this->address_);
+                    char hex[format_hex_prefixed_size(sizeof(this->address_))];
+                    format_hex_prefixed_to(hex, this->address_);
+                    address_name_ = hex;
                 }
 
                 return address_name_;
@@ -73,7 +75,7 @@ namespace esphome
                 auto result = sensor.readScratchpad(id_, &scratchpad);
                 if (result != OneWireNg::EC_SUCCESS)
                 {
-                    ESP_LOGW(TAG, "'%s' failed to read scratchpad: %d", get_name().c_str(), result);
+                    ESP_LOGW(TAG, "'%s' failed to read scratchpad: %d", LOG_STR_ARG(get_log_name()), result);
                     return false;
                 }
                 dumpScratchpad(scratchpad);
@@ -86,7 +88,7 @@ namespace esphome
                 result = s.writeScratchpad();
                 if (result != OneWireNg::EC_SUCCESS)
                 {
-                    ESP_LOGW(TAG, "'%s' failed to write scratchpad: %d", get_name().c_str(), result);
+                    ESP_LOGW(TAG, "'%s' failed to write scratchpad: %d", LOG_STR_ARG(get_log_name()), result);
                     return false;
                 }
                 dumpScratchpad(scratchpad);
@@ -94,7 +96,7 @@ namespace esphome
                 result = sensor.copyScratchpad(id_);
                 if (result != OneWireNg::EC_SUCCESS)
                 {
-                    ESP_LOGW(TAG, "'%s' failed to write scratchpad: %d", get_name().c_str(), result);
+                    ESP_LOGW(TAG, "'%s' failed to write scratchpad: %d", LOG_STR_ARG(get_log_name()), result);
                     return false;
                 }
 
@@ -108,7 +110,7 @@ namespace esphome
                 auto result = sensor.readScratchpad(id_, &scratchpad);
                 if (result != OneWireNg::EC_SUCCESS)
                 {
-                    ESP_LOGW(TAG, "'%s' failed to read scratchpad: %d", get_name().c_str(), result);
+                    ESP_LOGW(TAG, "'%s' failed to read scratchpad: %d", LOG_STR_ARG(get_log_name()), result);
                     return false;
                 }
                 dumpScratchpad(scratchpad);
@@ -116,7 +118,7 @@ namespace esphome
                 DSTherm::Scratchpad &s = scratchpad;
                 long temp = s.getTemp();
                 *value = (float)temp / 1000.0f;
-                ESP_LOGD(TAG, "'%s' got temperature as %ld (%f)", get_name().c_str(), temp, *value);
+                ESP_LOGD(TAG, "'%s' got temperature as %ld (%f)", LOG_STR_ARG(get_log_name()), temp, *value);
                 return true;
             }
 
